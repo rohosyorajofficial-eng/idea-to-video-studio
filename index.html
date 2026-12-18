@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101522">
+    <meta name="description" content="আইডিয়া থেকে বাংলা ভিডিও স্ক্রিপ্ট ও স্টোরিবোর্ড তৈরি করুন।">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237c6cff'/%3E%3Cpath d='M25 18v28l23-14z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+    <title>আইডিয়া থেকে ভিডিও</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="হোম">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span>ভিডিও স্টুডিও</span>
+        </a>
+        <span class="free-badge"><span></span> ফ্রি-ফার্স্ট</span>
+      </header>
+
+      <main>
+        <section class="intro">
+          <p class="eyebrow">আপনার পরের ভিডিও শুরু হোক এখান থেকে</p>
+          <h1>একটি আইডিয়া দিন।<br><span>ভিডিওর পরিকল্পনা তৈরি করুন।</span></h1>
+          <p class="intro-copy">AI দিয়ে স্ক্রিপ্ট ও দৃশ্য সাজান, ভয়েস শুনুন, তারপর আপনার পছন্দের ভিডিও এডিটরে নিন।</p>
+        </section>
+
+        <section class="panel create-panel" aria-labelledby="create-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="step-label">ধাপ ১</p>
+              <h2 id="create-heading">আপনার আইডিয়া</h2>
+            </div>
+            <span class="sparkle" aria-hidden="true">✦</span>
+          </div>
+
+          <label class="field-label" for="idea">কী নিয়ে ভিডিও বানাতে চান?</label>
+          <textarea id="idea" rows="3" maxlength="1200" placeholder="যেমন: রাতের আকাশে দেখা যায় এমন ৫টি আশ্চর্য জিনিস..." required></textarea>
+
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="language">ভাষা</label>
+              <select id="language">
+                <option value="বাংলা">বাংলা</option>
+                <option value="English">English</option>
+                <option value="हिन्दी">हिन्दी</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="format">ভিডিও ফরম্যাট</label>
+              <select id="format">
+                <option value="short">Shorts / Reels · 9:16</option>
+                <option value="long">YouTube · 16:9</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="duration">দৈর্ঘ্য</label>
+              <select id="duration">
+                <option value="60">প্রায় ১ মিনিট</option>
+                <option value="180">প্রায় ৩ মিনিট</option>
+                <option value="300">প্রায় ৫ মিনিট</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="style">ভিডিওর ধরন</label>
+              <select id="style">
+                <option>তথ্যভিত্তিক</option>
+                <option>গল্প বলার</option>
+                <option>শিক্ষামূলক</option>
+                <option>অনুপ্রেরণামূলক</option>
+              </select>
+            </div>
+          </div>
+
+          <details id="api-settings" class="api-settings">
+            <summary>AI সংযোগ সেটিংস <span>ঐচ্ছিক</span></summary>
+            <div class="settings-content">
+              <label class="field-label" for="api-key">Gemini API key</label>
+              <input id="api-key" type="password" autocomplete="off" placeholder="আপনার নিজের API key দিন">
+              <p>Key শুধু এই পেজের মেমোরিতে থাকবে—সংরক্ষণ বা অন্য কোথাও পাঠানো হবে না। তৈরি করতে Google AI Studio-তে যান। ফ্রি কোটা ও প্রাপ্যতা Google-এর নিয়মে নির্ভরশীল।</p>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio খুলুন ↗</a>
+            </div>
+          </details>
+
+          <div class="actions">
+            <button class="button button-primary" id="generate" type="button">
+              <span aria-hidden="true">✦</span> AI দিয়ে পরিকল্পনা তৈরি
+            </button>
+            <button class="button button-secondary" id="sample" type="button">নমুনা দেখুন</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <p class="privacy-note"><span aria-hidden="true">🔒</span> আপনার আইডিয়া এই অ্যাপে সংরক্ষিত হয় না। AI ব্যবহার করলে তা নির্বাচিত AI সেবায় পাঠানো হবে।</p>
+        </section>
+
+        <section id="workspace" class="workspace hidden" aria-labelledby="workspace-heading">
+          <div class="workspace-heading">
+            <div>
+              <p class="step-label">ধাপ ২</p>
+              <h2 id="workspace-heading">আপনার ভিডিওর পরিকল্পনা</h2>
+            </div>
+            <span id="format-chip" class="format-chip"></span>
+          </div>
+
+          <div class="result-title">
+            <label class="field-label" for="video-title">ভিডিওর শিরোনাম</label>
+            <input id="video-title" type="text" maxlength="160">
+          </div>
+          <div class="script-toolbar">
+            <div>
+              <h3>দৃশ্য ও ভয়েস স্ক্রিপ্ট</h3>
+              <p>প্রতিটি দৃশ্যের লেখা সম্পাদনা করতে পারবেন।</p>
+            </div>
+            <button class="button button-small button-secondary" id="play-all" type="button">▶ ভয়েস শুনুন</button>
+          </div>
+          <div id="scenes" class="scenes"></div>
+          <div class="export-actions">
+            <button class="button button-secondary" id="download-script" type="button">স্ক্রিপ্ট ডাউনলোড</button>
+            <button class="button button-secondary" id="download-plan" type="button">স্টোরিবোর্ড ডাউনলোড</button>
+          </div>
+          <p class="export-note">স্ক্রিপ্ট, দৃশ্য ও ভিজ্যুয়াল নির্দেশনা CapCut/VN-এর মতো এডিটরে নিয়ে চূড়ান্ত ভিডিও তৈরি করুন। এই সংস্করণ নিজে থেকে ভিডিও ফাইল রেন্ডার করে না।</p>
+        </section>
+
+        <section class="how-it-works" aria-label="কীভাবে কাজ করে">
+          <h2>কীভাবে কাজ করে</h2>
+          <div class="steps">
+            <div class="mini-step"><span>01</span><strong>আইডিয়া লিখুন</strong><small>বিষয় ও ফরম্যাট বেছে নিন</small></div>
+            <div class="mini-step"><span>02</span><strong>স্ক্রিপ্ট সাজান</strong><small>দৃশ্য ও ভয়েস সম্পাদনা করুন</small></div>
+            <div class="mini-step"><span>03</span><strong>এডিটরে নিন</strong><small>ফ্রি মোবাইল এডিটরে শেষ করুন</small></div>
+          </div>
+        </section>
+      </main>
+      <footer>ভিডিও স্টুডিও <span>·</span> আপনার কনটেন্ট, আপনার নিয়ন্ত্রণে</footer>
+    </div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
