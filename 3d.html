@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROHOSYORAJ_OFFICIAL · 3D পরীক্ষা</title>
+<style>
+body{margin:0 auto;max-width:420px;padding:12px;background:#050914;color:#f3ead2;font:16px/1.6 sans-serif}
+#av{height:62vh;background:#000;border:1px solid #6e5620;border-radius:14px;overflow:hidden}
+input,textarea,button,a{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;font:inherit;border-radius:8px}
+button{background:#e3b341;border:0;font-weight:700}
+a{color:#e3b341}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","talkinghead":"https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.7/modules/talkinghead.mjs"}}
+</script>
+</head>
+<body>
+<h2>3D উপস্থাপক (পরীক্ষামূলক)</h2>
+<div id="av"></div>
+<p id="st" role="status">লোড হচ্ছে…</p>
+<textarea id="text" rows="3">রহস্যের রাজ্যে স্বাগতম। আজ শুনবেন এক অজানা গল্প।</textarea>
+<input id="key" type="password" placeholder="Gemini API key">
+<label>অথবা ভয়েস ফাইল<input id="file" type="file" accept="audio/*"></label>
+<button id="go" disabled>কথা বলাও ও রেকর্ড করো</button>
+<a id="dl" hidden download="avatar.webm">ভিডিও ডাউনলোড</a>
+<script type="module">
+const $ = id => document.getElementById(id);
+const say = t => $('st').textContent = t;
+const HA = 'https://cdn.jsdelivr.net/gh/met4citizen/HeadAudio@main/';
+let head, ears;
+try {
+  const { TalkingHead } = await import('talkinghead');
+  const mod = await import(HA + 'modules/headaudio.mjs');
+  head = new TalkingHead($('av'), { ttsEndpoint: 'N/A', lipsyncModules: [], cameraView: 'upper' });
+  await head.audioCtx.audioWorklet.addModule(HA + 'modules/headworklet.mjs');
+  ears = new (mod.HeadAudio || mod.HeadAudioNode)(head.audioCtx, { parameterData: { vadGateActiveDb: -40, vadGateInactiveDb: -60 } });
+  await ears.loadModel(HA + 'dist/model-en-mixed.bin');
+  ears.onvalue = (key, value) => Object.assign(head.mtAvatar[key], { newvalue: value, needsUpdate: true });
+  head.opt.update = ears.update.bind(ears);
+  await head.showAvatar({ url: 'https://met4citizen.github.io/TalkingHead/avatars/mpfb.glb', body: 'F', avatarMood: 'neutral' });
+  $('go').disabled = false;
+  say('প্রস্তুত।');
+} catch (e) {
+  say('3D লোড হয়নি: ' + e.message);
+}
+
+async function audioBytes() {
+  const file = $('file').files[0];
+  if (file) return file.arrayBuffer();
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': $('key').value.trim() },
+    body: JSON.stringify({ contents: [{ parts: [{ text: $('text').value }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: 'Kore' } } } })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || res.status);
+  return Uint8Array.from(atob(data.candidates[0].content.parts[0].inlineData.data), c => c.charCodeAt(0)).buffer;
+}
+
+$('go').onclick = async () => {
+  $('go').disabled = true;
+  try {
+    const ac = head.audioCtx;
+    await ac.resume();
+    say('ভয়েস প্রস্তুত হচ্ছে…');
+    const src = ac.createBufferSource();
+    src.buffer = await ac.decodeAudioData(await audioBytes());
+    const out = ac.createMediaStreamDestination();
+    src.connect(ears);
+    src.connect(ac.destination);
+    src.connect(out);
+    const stream = head.renderer.domElement.captureStream(30);
+    stream.addTrack(out.stream.getAudioTracks()[0]);
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      $('dl').href = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
+      $('dl').download = 'avatar.' + (rec.mimeType.includes('mp4') ? 'mp4' : 'webm');
+      $('dl').hidden = false;
+      $('go').disabled = false;
+      say('রেকর্ড শেষ।');
+    };
+    src.onended = () => rec.stop();
+    rec.start();
+    src.start();
+    say('রেকর্ড হচ্ছে…');
+  } catch (e) {
+    say('হয়নি: ' + e.message);
+    $('go').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
