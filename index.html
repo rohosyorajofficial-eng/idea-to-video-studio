@@ -6,10 +6,10 @@
 <title>আইডিয়া থেকে ভিডিও স্টুডিও</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--panel:#fff;--ink:#14233b;--mute:#5b6b82;--line:#d5dce5;--rec:#c8372d;--tl:#1f7a8c}
+:root{--bg:#10172a;--panel:#1b2438;--ink:#e8eefc;--mute:#a9b6d0;--line:#34405c;--rec:#c8372d;--tl:#1f7a8c}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.6 'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-nav{background:var(--ink);color:#fff;padding:20px 14px}
+nav{background:#0a0f1e;color:#fff;padding:20px 14px}
 nav h1{font-size:19px;margin:0 0 20px}
 nav button{display:block;width:100%;text-align:left;background:none;color:#fff;border:0;margin:2px 0}
 nav button.on{background:var(--tl)}
@@ -31,6 +31,10 @@ textarea{resize:vertical}
 .act{display:flex;gap:8px;flex-wrap:wrap}
 pre{white-space:pre-wrap;font:inherit}
 [hidden]{display:none!important}
+#pipe{display:flex;gap:8px;margin-bottom:14px}
+#pipe div{flex:1;border:2px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:var(--panel)}
+#pipe .run{border-color:#f5b642}#pipe .ok{border-color:#35c98e}
+#thumb{width:100%;max-width:640px;height:auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -45,6 +49,7 @@ pre{white-space:pre-wrap;font:inherit}
 <button id="lang"></button><button id="view" data-t="view"></button>
 </div>
 <p id="status" role="status"></p>
+<div id="pipe"></div>
 <section id="create" class="cols">
 <div class="panel">
 <label><span data-t="idea"></span><textarea id="idea" rows="5"></textarea></label>
@@ -58,30 +63,45 @@ pre{white-space:pre-wrap;font:inherit}
 <div>
 <div id="timeline"></div>
 <div id="scenes"><p class="panel" data-t="empty"></p></div>
+<div class="panel"><label><span data-t="rate"></span><input id="rate" type="range" min="0.6" max="1.4" step="0.1" value="1"></label>
+<button id="music" data-t="music"></button></div>
+<div class="panel"><label><span data-t="ttext"></span><input id="ttext"></label>
+<label><span data-t="color"></span><input id="color" type="color" value="#1f7a8c"></label>
+<canvas id="thumb" width="1280" height="720"></canvas><button id="png" data-t="png"></button></div>
 <div class="act" id="exports" hidden>
 <button id="speak" data-t="speak"></button><button id="stop" data-t="stop"></button>
 <button data-x="txt" data-t="txt"></button><button data-x="srt">SRT</button><button data-x="json">JSON</button>
 </div>
 </div>
 </section>
-<section id="publish" hidden><div class="panel"><pre id="meta" data-t="empty"></pre><button id="copy" data-t="copy"></button></div></section>
+<section id="publish" hidden><div class="panel"><pre id="meta" data-t="empty"></pre><button id="copy" data-t="copy"></button></div>
+<div class="panel"><h3>Facebook</h3><pre id="fb"></pre><button id="copyfb" data-t="copy"></button></div></section>
 <section id="settings" hidden><div class="panel">
 <label><span>Gemini API key</span><input id="key" type="password" autocomplete="off"></label>
 <p data-t="keynote"></p></div></section>
 </main>
 <script>
 const T={
-bn:{brand:"ভিডিও স্টুডিও",create:"ভিডিও তৈরি",publish:"ইউটিউব তথ্য",settings:"AI সেটিংস",view:"মোবাইল / ডেস্কটপ",idea:"আপনার আইডিয়া",out:"স্ক্রিপ্টের ভাষা",fmt:"ফরম্যাট",len:"দৈর্ঘ্য (সেকেন্ড)",style:"ধরন",run:"সব একসাথে তৈরি করুন",demo:"নমুনা দেখুন",empty:"আইডিয়া লিখে তৈরি করুন চাপুন, অথবা নমুনা দেখুন।",speak:"ভয়েস শুনুন",stop:"থামান",txt:"স্ক্রিপ্ট",copy:"কপি করুন",keynote:"key শুধু এই পেজের মেমোরিতে থাকে, রিলোড করলে মুছে যায়।",need:"আগে আইডিয়া লিখুন এবং AI সেটিংসে key দিন।",wait:"তৈরি হচ্ছে…",done:"তৈরি হয়েছে।",fail:"তৈরি হয়নি: ",voice:"ভয়েস স্ক্রিপ্ট",visual:"ভিজ্যুয়াল প্রম্পট",copied:"কপি হয়েছে।"},
-en:{brand:"Video Studio",create:"Create video",publish:"YouTube details",settings:"AI settings",view:"Mobile / Desktop",idea:"Your idea",out:"Script language",fmt:"Format",len:"Length (seconds)",style:"Style",run:"Generate everything",demo:"Show sample",empty:"Write an idea and generate, or show the sample.",speak:"Play voice",stop:"Stop",txt:"Script",copy:"Copy",keynote:"The key stays in this page's memory and is cleared on reload.",need:"Write an idea and add your key in AI settings first.",wait:"Generating…",done:"Ready.",fail:"Generation failed: ",voice:"Voice script",visual:"Visual prompt",copied:"Copied."}};
+bn:{rate:"কণ্ঠের গতি",music:"ব্যাকগ্রাউন্ড সুর চালু / বন্ধ",ttext:"থাম্বনেইলের লেখা",color:"থাম্বনেইলের রং",png:"থাম্বনেইল ডাউনলোড",steps:"আইডিয়া|মডেল বাছাই|AI স্ক্রিপ্ট|প্রস্তুত",brand:"ভিডিও স্টুডিও",create:"ভিডিও তৈরি",publish:"ইউটিউব তথ্য",settings:"AI সেটিংস",view:"মোবাইল / ডেস্কটপ",idea:"আপনার আইডিয়া",out:"স্ক্রিপ্টের ভাষা",fmt:"ফরম্যাট",len:"দৈর্ঘ্য (সেকেন্ড)",style:"ধরন",run:"সব একসাথে তৈরি করুন",demo:"নমুনা দেখুন",empty:"আইডিয়া লিখে তৈরি করুন চাপুন, অথবা নমুনা দেখুন।",speak:"ভয়েস শুনুন",stop:"থামান",txt:"স্ক্রিপ্ট",copy:"কপি করুন",keynote:"key শুধু এই পেজের মেমোরিতে থাকে, রিলোড করলে মুছে যায়।",need:"আগে আইডিয়া লিখুন এবং AI সেটিংসে key দিন।",wait:"তৈরি হচ্ছে…",done:"তৈরি হয়েছে।",fail:"তৈরি হয়নি: ",voice:"ভয়েস স্ক্রিপ্ট",visual:"ভিজ্যুয়াল প্রম্পট",copied:"কপি হয়েছে।"},
+en:{rate:"Voice speed",music:"Background tone on / off",ttext:"Thumbnail text",color:"Thumbnail colour",png:"Download thumbnail",steps:"Idea|Pick model|AI script|Ready",brand:"Video Studio",create:"Create video",publish:"YouTube details",settings:"AI settings",view:"Mobile / Desktop",idea:"Your idea",out:"Script language",fmt:"Format",len:"Length (seconds)",style:"Style",run:"Generate everything",demo:"Show sample",empty:"Write an idea and generate, or show the sample.",speak:"Play voice",stop:"Stop",txt:"Script",copy:"Copy",keynote:"The key stays in this page's memory and is cleared on reload.",need:"Write an idea and add your key in AI settings first.",wait:"Generating…",done:"Ready.",fail:"Generation failed: ",voice:"Voice script",visual:"Visual prompt",copied:"Copied."}};
 const $=i=>document.getElementById(i);
 let L="bn",D=null,wide=true;
 function lang(){
  document.documentElement.lang=L;
  document.querySelectorAll("[data-t]").forEach(e=>{if(!(D&&e.id=="meta"))e.textContent=T[L][e.dataset.t]});
  $("lang").textContent=L=="bn"?"English":"বাংলা";
+ pipe(step);
  if(D)render();
 }
+let step=0,ac=null;
+function pipe(n){step=n;$("pipe").replaceChildren(...T[L].steps.split("|").map((x,i)=>{const d=document.createElement("div");d.textContent=(i+1)+". "+x;d.className=i<n?"ok":i==n&&n?"run":"";return d}))}
+function thumb(){const c=$("thumb").getContext("2d"),g=c.createLinearGradient(0,0,1280,720);
+ g.addColorStop(0,"#0a0f1e");g.addColorStop(1,$("color").value);c.fillStyle=g;c.fillRect(0,0,1280,720);
+ c.fillStyle="#fff";c.font="700 96px 'Hind Siliguri',sans-serif";let line="",y=300;
+ for(const w of $("ttext").value.split(" ")){if(line&&c.measureText(line+" "+w).width>1120){c.fillText(line,80,y);line=w;y+=125}else line=line?line+" "+w:w}
+ c.fillText(line,80,y)}
 function render(){
+ $("fb").textContent=D.facebook||D.title+"\n\n"+D.description+"\n\n"+(D.tags||[]).map(t=>"#"+t.replace(/[\s#]+/g,"")).join(" ");
  $("timeline").replaceChildren(...D.scenes.map((s,i)=>{const d=document.createElement("div");d.style.flex=s.seconds||1;d.textContent=i+1;return d}));
  $("scenes").replaceChildren(...D.scenes.map((s,i)=>{
   const r=document.createElement("div");r.className="panel scene";
@@ -96,7 +116,7 @@ function render(){
 async function generate(){
  const key=$("key").value.trim(),idea=$("idea").value.trim();
  if(!key||!idea){$("status").textContent=T[L].need;return}
- $("run").disabled=true;$("status").textContent=T[L].wait;
+ $("run").disabled=true;pipe(1);$("status").textContent=T[L].wait;
  try{
   const api="https://generativelanguage.googleapis.com/v1beta/",h={"x-goog-api-key":key,"Content-Type":"application/json"};
   const list=await(await fetch(api+"models?pageSize=200",{headers:h})).json();
@@ -105,13 +125,14 @@ async function generate(){
    .sort((a,b)=>b.name.localeCompare(a.name,undefined,{numeric:true}));
   const model=(ok.find(m=>!m.name.endsWith("lite"))||ok[0]||{}).name;
   if(!model)throw Error("No Gemini Flash model available for this key");
-  const prompt=`Plan a ${$("len").value}-second ${$("fmt").value} video. Style: ${$("style").value}. Idea: ${idea}. Write title, description, tags and voice in ${$("out").value}; write visual and thumbnail as English image-generation prompts. Do not present unverified claims as fact. Return JSON: {"title":"","description":"","tags":[],"thumbnail":"","scenes":[{"seconds":0,"voice":"","visual":""}]}`;
+  pipe(2);
+  const prompt=`Plan a ${$("len").value}-second ${$("fmt").value} video. Style: ${$("style").value}. Idea: ${idea}. Write title, description, tags, a Facebook post and voice in ${$("out").value}; write visual and thumbnail as English image-generation prompts. Do not present unverified claims as fact. Return JSON: {"title":"","description":"","tags":[],"thumbnail":"","facebook":"","scenes":[{"seconds":0,"voice":"","visual":""}]}`;
   const res=await(await fetch(api+model+":generateContent",{method:"POST",headers:h,body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})})).json();
   if(res.error)throw Error(res.error.message);
   const out=JSON.parse(res.candidates[0].content.parts.map(p=>p.text||"").join(""));
   if(!Array.isArray(out.scenes))throw Error("Unexpected reply, try again");
-  D=out;render();$("status").textContent=T[L].done;
- }catch(e){$("status").textContent=T[L].fail+e.message}
+  D=out;$("ttext").value=D.title;thumb();render();pipe(4);$("status").textContent=T[L].done;
+ }catch(e){pipe(0);$("status").textContent=T[L].fail+e.message}
  $("run").disabled=false;
 }
 function time(s){return new Date(s*1000).toISOString().slice(11,23).replace(".",",")}
@@ -121,7 +142,7 @@ function save(x){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));a.download="video."+x;a.click();
 }
 $("run").onclick=generate;
-$("demo").onclick=()=>{D={title:"নমুনা: হারানো শহরের রহস্য",description:"এটি একটি নমুনা, AI দিয়ে তৈরি নয়।",tags:["রহস্য","ইতিহাস"],thumbnail:"Ancient ruined city at dusk",scenes:[{seconds:10,voice:"মাটির নিচে কি সত্যিই একটা শহর লুকিয়ে ছিল?",visual:"Aerial view of misty ruins"},{seconds:30,voice:"চলুন সূত্রগুলো দেখি।",visual:"Old map on a wooden table"},{seconds:20,voice:"আপনার কী মনে হয়? কমেন্টে জানান।",visual:"Lantern lighting a stone gate"}]};render()};
+$("demo").onclick=()=>{D={title:"নমুনা: হারানো শহরের রহস্য",description:"এটি একটি নমুনা, AI দিয়ে তৈরি নয়।",tags:["রহস্য","ইতিহাস"],thumbnail:"Ancient ruined city at dusk",scenes:[{seconds:10,voice:"মাটির নিচে কি সত্যিই একটা শহর লুকিয়ে ছিল?",visual:"Aerial view of misty ruins"},{seconds:30,voice:"চলুন সূত্রগুলো দেখি।",visual:"Old map on a wooden table"},{seconds:20,voice:"আপনার কী মনে হয়? কমেন্টে জানান।",visual:"Lantern lighting a stone gate"}]};$("ttext").value=D.title;thumb();render();pipe(4)};
 $("lang").onclick=()=>{L=L=="bn"?"en":"bn";lang()};
 $("view").onclick=()=>{wide=!wide;$("vp").content=wide?"width=1280":"width=device-width, initial-scale=1";
  document.body.style.display=wide?"grid":"block";$("create").style.display=wide?"":"block"};
@@ -129,11 +150,17 @@ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x==b));
  document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=b.dataset.v)});
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>save(b.dataset.x));
-$("speak").onclick=()=>{speechSynthesis.cancel();D.scenes.forEach(s=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=$("out").value=="Bengali"?"bn-BD":"en-US";speechSynthesis.speak(u)})};
+$("speak").onclick=()=>{speechSynthesis.cancel();D.scenes.forEach(s=>{const u=new SpeechSynthesisUtterance(s.voice);u.rate=+$("rate").value;u.lang=$("out").value=="Bengali"?"bn-BD":"en-US";speechSynthesis.speak(u)})};
 $("stop").onclick=()=>speechSynthesis.cancel();
 $("copy").onclick=()=>{if(D)navigator.clipboard.writeText($("meta").textContent).then(()=>$("status").textContent=T[L].copied)};
 if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.update()));
-lang();
+$("music").onclick=()=>{if(ac){ac.close();ac=null;return}
+ ac=new AudioContext();const g=ac.createGain();g.gain.value=0.04;g.connect(ac.destination);
+ for(const f of[110,164.8,220]){const o=ac.createOscillator();o.frequency.value=f;o.connect(g);o.start()}};
+$("ttext").oninput=$("color").oninput=thumb;
+$("png").onclick=()=>$("thumb").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="thumbnail.png";a.click()});
+$("copyfb").onclick=()=>{if(D)navigator.clipboard.writeText($("fb").textContent).then(()=>$("status").textContent=T[L].copied)};
+lang();document.fonts.load("700 96px 'Hind Siliguri'","ক").finally(thumb);
 </script>
 </body>
 </html>
